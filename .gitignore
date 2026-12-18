@@ -1,0 +1,41 @@
+# Node & Vite Web App
+node_modules/
+dist/
+coverage/
+.vite/
+*.local
+*.log
+
+# Environment & Secrets
+.env
+.env*
+!.env.example
+
+# Android / Gradle / Android Studio
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+bin/
+gen/
+out/
+build/
+app/build/
+.gradle/
+gradle-app.setting
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+*.jks
+*.keystore
+!gradle/wrapper/gradle-wrapper.jar
+
+# OS & Editor Temp Files
+.DS_Store
+Thumbs.db
+*.swp
+*~

@@ -1,0 +1,6 @@
+{
+  "name": "TK Vocal FX",
+  "description": "Digital Karaoke Reverberator live vocal DSP simulator and complete 3-phase Android (Kotlin + Jetpack Compose + C++ Oboe) project studio for USB Audio Interfaces.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

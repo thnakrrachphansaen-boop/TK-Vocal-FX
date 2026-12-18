@@ -1,0 +1,677 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #07080a;
+    color: #f0f2f5;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.code-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.code-scroll::-webkit-scrollbar-track {
+  background: #0b0c0e;
+}
+.code-scroll::-webkit-scrollbar-thumb {
+  background: #2f323a;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== GPU-Composited RGB Border / Edge Glow ===== */
+@property --vx-rgb-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes vx-rgb-spin {
+  to {
+    --vx-rgb-angle: 360deg;
+  }
+}
+
+@keyframes vx-rgb-breath {
+  0%,
+  100% {
+    opacity: 0.34;
+    filter: blur(var(--vx-rgb-blur, 20px)) saturate(1.1);
+  }
+  50% {
+    opacity: 1;
+    filter: blur(calc(var(--vx-rgb-blur, 20px) * 1.18)) saturate(1.3);
+  }
+}
+
+@keyframes vx-rgb-breath-ring {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.vx-rgb-frame {
+  position: relative;
+}
+
+.vx-rgb-halo {
+  position: absolute;
+  inset: calc(var(--vx-rgb-thick, 2.5px) * -1 - 2px);
+  border-radius: 31px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: calc(var(--vx-rgb-opacity, 0.75) * var(--vx-rgb-reactive, 1));
+  filter: blur(var(--vx-rgb-blur, 22px));
+  transition: opacity 110ms ease-out;
+  will-change: opacity, filter;
+}
+
+.vx-rgb-ring {
+  position: absolute;
+  inset: calc(var(--vx-rgb-thick, 2.5px) * -1);
+  border-radius: calc(28px + var(--vx-rgb-thick, 2.5px));
+  pointer-events: none;
+  z-index: 0;
+  opacity: calc(var(--vx-rgb-opacity, 0.75) * var(--vx-rgb-reactive, 1));
+  transition: opacity 110ms ease-out;
+  will-change: opacity;
+}
+
+.vx-rgb-mode-static .vx-rgb-halo,
+.vx-rgb-mode-static .vx-rgb-ring,
+.vx-rgb-mode-pulse .vx-rgb-halo,
+.vx-rgb-mode-pulse .vx-rgb-ring {
+  background: var(--vx-rgb-color, #22e58b);
+}
+
+.vx-rgb-mode-breathing .vx-rgb-halo {
+  background: var(--vx-rgb-color, #22e58b);
+  animation: vx-rgb-breath var(--vx-rgb-dur, 4s) ease-in-out infinite;
+}
+
+.vx-rgb-mode-breathing .vx-rgb-ring {
+  background: var(--vx-rgb-color, #22e58b);
+  animation: vx-rgb-breath-ring var(--vx-rgb-dur, 4s) ease-in-out infinite;
+}
+
+.vx-rgb-mode-cycle .vx-rgb-halo,
+.vx-rgb-mode-cycle .vx-rgb-ring {
+  background: conic-gradient(
+    from var(--vx-rgb-angle),
+    #ff3b7f,
+    #ff8c2b,
+    #ffe047,
+    #22e58b,
+    #38bdf8,
+    #8b5cf6,
+    #ff3b7f
+  );
+  animation: vx-rgb-spin var(--vx-rgb-dur, 6s) linear infinite;
+}
+
+.vx-rgb-mode-mode-vocal .vx-rgb-halo,
+.vx-rgb-mode-mode-vocal .vx-rgb-ring {
+  background: conic-gradient(
+    from var(--vx-rgb-angle),
+    #38bdf8,
+    #6366f1,
+    #a855f7,
+    #22d3ee,
+    #38bdf8
+  );
+  animation: vx-rgb-spin var(--vx-rgb-dur, 7.5s) linear infinite;
+}
+
+.vx-rgb-mode-mode-guitar .vx-rgb-halo,
+.vx-rgb-mode-mode-guitar .vx-rgb-ring {
+  background: conic-gradient(
+    from var(--vx-rgb-angle),
+    #fb923c,
+    #ef4444,
+    #fbbf24,
+    #f97316,
+    #fb923c
+  );
+  animation: vx-rgb-spin var(--vx-rgb-dur, 7.5s) linear infinite;
+}
+
+.vx-rgb-mode-peak .vx-rgb-halo,
+.vx-rgb-mode-peak .vx-rgb-ring {
+  background: #ff2e43 !important;
+  opacity: 1 !important;
+}
+
+/* ===== Chasing / Orbiting RGB Light Ring Around Center Logo ===== */
+.vx-logo-orbit {
+  position: relative;
+}
+
+.vx-logo-orbit-halo {
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: calc(var(--vx-rgb-opacity, 0.75) * var(--vx-rgb-reactive, 1) * 0.75);
+  filter: blur(10px);
+  will-change: opacity;
+}
+
+.vx-logo-orbit-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: calc(0.3 + var(--vx-rgb-opacity, 0.75) * 0.7 * var(--vx-rgb-reactive, 1));
+  will-change: opacity;
+}
+
+/* Single-color chasing comet sweep (Static / Breathing / Pulse) */
+.vx-rgb-mode-static .vx-logo-orbit-halo,
+.vx-rgb-mode-static .vx-logo-orbit-ring,
+.vx-rgb-mode-breathing .vx-logo-orbit-halo,
+.vx-rgb-mode-breathing .vx-logo-orbit-ring,
+.vx-rgb-mode-pulse .vx-logo-orbit-halo,
+.vx-rgb-mode-pulse .vx-logo-orbit-ring {
+  background: conic-gradient(
+    from var(--vx-rgb-angle),
+    transparent 0deg,
+    color-mix(in srgb, var(--vx-rgb-color, #22e58b) 25%, transparent) 60deg,
+    var(--vx-rgb-color, #22e58b) 150deg,
+    #ffffff 172deg,
+    color-mix(in srgb, var(--vx-rgb-color, #22e58b) 45%, transparent) 195deg,
+    transparent 235deg,
+    transparent 360deg
+  );
+  animation: vx-rgb-spin calc(var(--vx-rgb-dur, 4.5s) * 0.52) linear infinite;
+}
+
+/* Full Rainbow chasing orbit (Cycle) */
+.vx-rgb-mode-cycle .vx-logo-orbit-halo,
+.vx-rgb-mode-cycle .vx-logo-orbit-ring {
+  background: conic-gradient(
+    from var(--vx-rgb-angle),
+    #ff3b7f,
+    #ff8c2b,
+    #ffe047,
+    #22e58b,
+    #38bdf8,
+    #8b5cf6,
+    #ff3b7f
+  );
+  animation: vx-rgb-spin calc(var(--vx-rgb-dur, 5s) * 0.5) linear infinite;
+}
+
+/* Mode Sync chasing comet (Vocal cyan-violet / Guitar orange-amber) */
+.vx-rgb-mode-mode-vocal .vx-logo-orbit-halo,
+.vx-rgb-mode-mode-vocal .vx-logo-orbit-ring {
+  background: conic-gradient(
+    from var(--vx-rgb-angle),
+    rgba(56, 189, 248, 0.14) 0deg,
+    #38bdf8 95deg,
+    #a855f7 165deg,
+    #e0f2fe 182deg,
+    rgba(99, 102, 241, 0.25) 225deg,
+    rgba(56, 189, 248, 0.14) 360deg
+  );
+  animation: vx-rgb-spin calc(var(--vx-rgb-dur, 5.5s) * 0.48) linear infinite;
+}
+
+.vx-rgb-mode-mode-guitar .vx-logo-orbit-halo,
+.vx-rgb-mode-mode-guitar .vx-logo-orbit-ring {
+  background: conic-gradient(
+    from var(--vx-rgb-angle),
+    rgba(251, 146, 60, 0.14) 0deg,
+    #fb923c 95deg,
+    #ef4444 165deg,
+    #fef3c7 182deg,
+    rgba(251, 191, 36, 0.28) 225deg,
+    rgba(251, 146, 60, 0.14) 360deg
+  );
+  animation: vx-rgb-spin calc(var(--vx-rgb-dur, 5.5s) * 0.48) linear infinite;
+}
+
+.vx-rgb-mode-peak .vx-logo-orbit-halo,
+.vx-rgb-mode-peak .vx-logo-orbit-ring {
+  background: #ff2e43 !important;
+  opacity: 1 !important;
+}
+
+/* ===== Brushed White-Silver Hardware Power Button ===== */
+.vx-silver-power-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #e7ecf3 42%, #c8d0dc 82%, #aeb8c6 100%);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 1px rgba(95, 105, 120, 0.45);
+}
+
+.vx-silver-power-btn-off {
+  background: linear-gradient(180deg, #e2e7ef 0%, #c4ccd8 48%, #9ca5b4 100%);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 1px rgba(70, 78, 90, 0.5);
+}
+
+
+/* ===== Hardware Chassis Theme Variables ===== */
+.vx-theme-black {
+  --vx-backdrop: radial-gradient(circle at 50% 25%, #191b20 0%, #090a0c 58%, #040506 100%);
+  --vx-body-top: #26282e;
+  --vx-body-mid: #17181c;
+  --vx-body-bot: #0f1013;
+  --vx-frame-border: #3a3e48;
+  --vx-frame-rim-top: rgba(255, 255, 255, 0.24);
+  --vx-frame-rim-side: rgba(255, 255, 255, 0.08);
+  --vx-outer-glow: rgba(0, 0, 0, 0.85);
+  --vx-btn-top: #2e3138;
+  --vx-btn-mid: #1c1e23;
+  --vx-btn-bot: #121317;
+  --vx-btn-border: #393e49;
+  --vx-accent: #22e58b;
+  --vx-accent-soft: rgba(34, 229, 139, 0.2);
+  --vx-brand: #eef0f4;
+  --vx-oled-ring: #0c0d10;
+  --vx-screw-hi: #646a76;
+  --vx-screw-lo: #1c1f24;
+}
+
+.vx-theme-navy {
+  --vx-backdrop: radial-gradient(circle at 50% 25%, #15253e 0%, #070d18 60%, #03060c 100%);
+  --vx-body-top: #22385a;
+  --vx-body-mid: #122036;
+  --vx-body-bot: #0b1424;
+  --vx-frame-border: #5a7ca8;
+  --vx-frame-rim-top: rgba(205, 226, 255, 0.42);
+  --vx-frame-rim-side: rgba(130, 175, 230, 0.16);
+  --vx-outer-glow: rgba(28, 72, 130, 0.35);
+  --vx-btn-top: #243957;
+  --vx-btn-mid: #152338;
+  --vx-btn-bot: #0d1626;
+  --vx-btn-border: #42608a;
+  --vx-accent: #38bdf8;
+  --vx-accent-soft: rgba(56, 189, 248, 0.22);
+  --vx-brand: #dcebff;
+  --vx-oled-ring: #09111e;
+  --vx-screw-hi: #9eb7d8;
+  --vx-screw-lo: #23334c;
+}
+
+.vx-theme-crimson {
+  --vx-backdrop: radial-gradient(circle at 50% 25%, #38141a 0%, #100608 60%, #060304 100%);
+  --vx-body-top: #5e1e27;
+  --vx-body-mid: #320f15;
+  --vx-body-bot: #1f080c;
+  --vx-frame-border: #a44956;
+  --vx-frame-rim-top: rgba(255, 198, 206, 0.38);
+  --vx-frame-rim-side: rgba(220, 105, 120, 0.16);
+  --vx-outer-glow: rgba(145, 28, 45, 0.38);
+  --vx-btn-top: #4b1d24;
+  --vx-btn-mid: #2c1015;
+  --vx-btn-bot: #1c080b;
+  --vx-btn-border: #78333e;
+  --vx-accent: #fb7185;
+  --vx-accent-soft: rgba(251, 113, 133, 0.24);
+  --vx-brand: #ffe4e8;
+  --vx-oled-ring: #170609;
+  --vx-screw-hi: #d8a2ab;
+  --vx-screw-lo: #3c171d;
+}
+
+.vx-theme-titanium {
+  --vx-backdrop: radial-gradient(circle at 50% 25%, #2a2f39 0%, #0d0f14 60%, #060709 100%);
+  --vx-body-top: #58606e;
+  --vx-body-mid: #353b45;
+  --vx-body-bot: #23272f;
+  --vx-frame-border: #969fae;
+  --vx-frame-rim-top: rgba(242, 246, 255, 0.45);
+  --vx-frame-rim-side: rgba(215, 224, 240, 0.18);
+  --vx-outer-glow: rgba(110, 125, 150, 0.24);
+  --vx-btn-top: #454b57;
+  --vx-btn-mid: #2d313a;
+  --vx-btn-bot: #1e2128;
+  --vx-btn-border: #6c7382;
+  --vx-accent: #7dd3fc;
+  --vx-accent-soft: rgba(125, 211, 252, 0.22);
+  --vx-brand: #f6f8fb;
+  --vx-oled-ring: #181b21;
+  --vx-screw-hi: #d2d8e4;
+  --vx-screw-lo: #3c424d;
+}
+
+.vx-theme-emerald {
+  --vx-backdrop: radial-gradient(circle at 50% 25%, #123328 0%, #05110d 60%, #030806 100%);
+  --vx-body-top: #1e4b3c;
+  --vx-body-mid: #102a21;
+  --vx-body-bot: #091a14;
+  --vx-frame-border: #488c74;
+  --vx-frame-rim-top: rgba(175, 245, 220, 0.36);
+  --vx-frame-rim-side: rgba(95, 195, 160, 0.16);
+  --vx-outer-glow: rgba(18, 105, 76, 0.34);
+  --vx-btn-top: #204237;
+  --vx-btn-mid: #132821;
+  --vx-btn-bot: #0b1914;
+  --vx-btn-border: #396e5c;
+  --vx-accent: #34d399;
+  --vx-accent-soft: rgba(52, 211, 153, 0.24);
+  --vx-brand: #d8faee;
+  --vx-oled-ring: #07130f;
+  --vx-screw-hi: #9ad2bd;
+  --vx-screw-lo: #1c3a30;
+}
+
+.vx-theme-gold {
+  --vx-backdrop: radial-gradient(circle at 50% 25%, #322714 0%, #0d0a05 60%, #060402 100%);
+  --vx-body-top: #5e4c2a;
+  --vx-body-mid: #322816;
+  --vx-body-bot: #1d160b;
+  --vx-frame-border: #c6a15b;
+  --vx-frame-rim-top: rgba(255, 236, 185, 0.48);
+  --vx-frame-rim-side: rgba(220, 180, 95, 0.2);
+  --vx-outer-glow: rgba(185, 140, 50, 0.32);
+  --vx-btn-top: #443720;
+  --vx-btn-mid: #282012;
+  --vx-btn-bot: #191309;
+  --vx-btn-border: #8a6e39;
+  --vx-accent: #fbbf24;
+  --vx-accent-soft: rgba(251, 191, 36, 0.24);
+  --vx-brand: #fff1cf;
+  --vx-oled-ring: #140f07;
+  --vx-screw-hi: #ebd198;
+  --vx-screw-lo: #42341b;
+}
+
+.vx-stage-backdrop {
+  background: var(--vx-backdrop, #090a0c);
+  transition: background 260ms ease;
+}
+
+/* ===== Die-Cast Brushed Anodized Aluminum Pedal Chassis ===== */
+.vx-pedal-body {
+  border-color: var(--vx-frame-border, #3a3e48);
+  background:
+    /* Fine horizontal brushed aluminum grain */
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      rgba(0, 0, 0, 0.025) 1px,
+      rgba(0, 0, 0, 0.025) 2px
+    ),
+    /* Soft overhead stage spotlight sheen */
+    radial-gradient(ellipse 90% 42% at 50% 4%, rgba(255, 255, 255, 0.14) 0%, transparent 65%),
+    /* Directional metallic body gradient */
+    linear-gradient(180deg, var(--vx-body-top, #26282e) 0%, var(--vx-body-mid, #17181c) 48%, var(--vx-body-bot, #0f1013) 100%);
+  box-shadow:
+    0 32px 68px rgba(0, 0, 0, 0.86),
+    0 10px 28px var(--vx-outer-glow, rgba(0, 0, 0, 0.85)),
+    0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 2px 0 var(--vx-frame-rim-top, rgba(255, 255, 255, 0.24)),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.9),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.45),
+    inset 1.5px 0 0 var(--vx-frame-rim-side, rgba(255, 255, 255, 0.08)),
+    inset -1.5px 0 0 var(--vx-frame-rim-side, rgba(255, 255, 255, 0.08));
+  transition: border-color 240ms ease, box-shadow 240ms ease;
+}
+
+/* Inner machined chamfer rim line inside pedal face */
+.vx-pedal-bevel {
+  border-color: rgba(255, 255, 255, 0.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 1px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* Recessed corner machined hex screw */
+.vx-hex-screw {
+  background: radial-gradient(circle at 35% 30%, var(--vx-screw-hi, #707784) 0%, var(--vx-screw-lo, #1c1f24) 72%, #0c0e11 100%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.75);
+}
+
+.vx-hex-screw::after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: #0c0d10;
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.95);
+}
+
+/* Recessed glossy black OLED glass window with subtle tempered-glass reflection */
+.vx-oled {
+  background:
+    linear-gradient(
+      142deg,
+      rgba(255, 255, 255, 0.075) 0%,
+      rgba(255, 255, 255, 0.025) 18%,
+      transparent 34%,
+      transparent 78%,
+      rgba(255, 255, 255, 0.015) 100%
+    ),
+    radial-gradient(ellipse 80% 60% at 50% 45%, #080b10 0%, #030406 80%);
+  box-shadow:
+    inset 0 4px 14px rgba(0, 0, 0, 0.98),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 0 0 3px var(--vx-oled-ring, #0c0d10),
+    0 0 0 4px rgba(255, 255, 255, 0.09),
+    0 6px 14px rgba(0, 0, 0, 0.65);
+}
+
+/* Subtle machined outer well ring behind each corner rotary knob */
+.vx-knob-well {
+  background: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.25) 65%, transparent 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Spun brushed silver metallic knob cap */
+.vx-silver-cap {
+  background:
+    /* Fine concentric lathe turning sheen */
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.06) 0px,
+      rgba(255, 255, 255, 0.06) 1px,
+      rgba(0, 0, 0, 0.03) 1px,
+      rgba(0, 0, 0, 0.03) 2px
+    ),
+    conic-gradient(
+      from 28deg,
+      #f2f4f7 0deg,
+      #adb3bc 38deg,
+      #fbfcfd 92deg,
+      #8f96a1 152deg,
+      #e7ebf0 212deg,
+      #9ea5b0 278deg,
+      #f2f4f7 360deg
+    );
+  box-shadow:
+    0 8px 14px rgba(0, 0, 0, 0.88),
+    0 2px 4px rgba(0, 0, 0, 0.95),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.48);
+}
+
+/* Knurled dark anodized knob skirt */
+.vx-knob-skirt {
+  background:
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 255, 255, 0.09) 0deg 4deg,
+      rgba(0, 0, 0, 0.55) 4deg 9deg
+    ),
+    linear-gradient(180deg, #32363e 0%, #14161a 100%);
+  box-shadow:
+    0 10px 18px rgba(0, 0, 0, 0.88),
+    0 3px 6px rgba(0, 0, 0, 0.92),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* Small low-profile tactile hardware push button */
+.vx-key-btn {
+  border-color: var(--vx-btn-border, #393e49);
+  background: linear-gradient(
+    180deg,
+    var(--vx-btn-top, #2e3138) 0%,
+    var(--vx-btn-mid, #1c1e23) 58%,
+    var(--vx-btn-bot, #121317) 100%
+  );
+  box-shadow:
+    0 3px 0 #07080a,
+    0 5px 10px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.45);
+  transition: transform 70ms ease, box-shadow 70ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.vx-key-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 #07080a,
+    0 1px 3px rgba(0, 0, 0, 0.75),
+    inset 0 1.5px 4px rgba(0, 0, 0, 0.65);
+}
+
+/* Large round brushed chrome footswitch (washer + chamfered hex nut + steel plunger) */
+.vx-footswitch-washer {
+  background:
+    conic-gradient(
+      from 12deg,
+      #aeb4bd 0deg,
+      #595f69 65deg,
+      #dde1e8 138deg,
+      #4a5059 212deg,
+      #c6ccd6 290deg,
+      #aeb4bd 360deg
+    );
+  box-shadow:
+    0 10px 22px rgba(0, 0, 0, 0.9),
+    0 3px 6px rgba(0, 0, 0, 0.85),
+    inset 0 1px 2px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65);
+}
+
+.vx-footswitch-nut {
+  clip-path: polygon(25% 4%, 75% 4%, 97% 50%, 75% 96%, 25% 96%, 3% 50%);
+  background:
+    conic-gradient(
+      from 30deg,
+      #e1e5ec 0deg,
+      #7c838e 55deg,
+      #f2f5f9 125deg,
+      #636a75 190deg,
+      #d6dbe3 265deg,
+      #737a86 320deg,
+      #e1e5ec 360deg
+    );
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.88),
+    inset 0 1px 2px rgba(255, 255, 255, 0.85);
+}
+
+.vx-footswitch-plunger {
+  background:
+    radial-gradient(circle at 30% 24%, #ffffff 0%, #dbe0e7 34%, #9aa1ac 70%, #5b616b 100%);
+  box-shadow:
+    0 6px 12px rgba(0, 0, 0, 0.88),
+    0 1px 2px rgba(0, 0, 0, 0.95),
+    inset 0 2px 3px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.42);
+  transition: transform 90ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 90ms ease;
+}
+
+.vx-footswitch-btn:active .vx-footswitch-plunger {
+  transform: translateY(2.5px) scale(0.94);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.9),
+    inset 0 2px 5px rgba(0, 0, 0, 0.42);
+}
+
+/* Luminous domed LED bezel */
+.vx-led-dot {
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.5);
+}
+
+/* ===== EDIT FX Realistic Hardware Rotary Knobs ===== */
+.vx-fx-knob-well {
+  background: radial-gradient(circle at 50% 40%, #15171c 0%, #090a0d 72%, #050608 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.vx-fx-knob-cap {
+  background:
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 255, 255, 0.05) 0deg 4deg,
+      rgba(0, 0, 0, 0.32) 4deg 9deg
+    ),
+    conic-gradient(
+      from 25deg,
+      #3c414b 0deg,
+      #1f2228 48deg,
+      #4a505c 100deg,
+      #1a1c21 160deg,
+      #3c414b 220deg,
+      #1c1e24 290deg,
+      #3c414b 360deg
+    );
+  box-shadow:
+    0 5px 10px rgba(0, 0, 0, 0.85),
+    0 1px 2px rgba(0, 0, 0, 0.95),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.28),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65);
+}
+
+.vx-fx-knob-face {
+  background: radial-gradient(circle at 32% 28%, #353942 0%, #1d1f25 58%, #101216 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.7);
+}
