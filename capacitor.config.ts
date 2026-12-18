@@ -4,7 +4,6 @@ const config: CapacitorConfig = {
   appId: 'com.tkvocalfx.app',
   appName: 'TK Vocal FX',
   webDir: 'dist',
-  bundledWebRuntime: false,
   android: {
     allowMixedContent: false
   }
